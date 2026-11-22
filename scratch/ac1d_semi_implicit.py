@@ -31,16 +31,11 @@ DivLap = Lmat / dx**2 # DivLap verified against lap: mismatch ~1e-12
 A=np.eye(N)-dt*M*kappa*DivLap #semi-implicit matrix
 while count <= steps:
         count += 1
-        lap = np.zeros(N)
-        lap[1:-1] = (xi[2:] + xi[:-2] - 2*xi[1:-1]) / dx**2 #smooths throughout
-        lap[0]  = (2*(xi[1] - xi[0])) / dx**2 #smooths beginning
-        lap[-1] = (2*(xi[-2] - xi[-1])) / dx**2 #smooths end
         hp=2*xi*(1-xi)*(1-2*xi)
-        rate=M * (kappa * lap - hp)
-        xi_new = xi + dt * rate
-        xi = xi_new
+        rhs =  xi - dt*M*hp
+        xi = np.linalg.solve(A, rhs)
 
 plt.plot(x, xi0)
-plt.plot(x, xi_new)
+plt.plot(x, xi)
 plt.show()
 print(xi.min(), xi.max())
